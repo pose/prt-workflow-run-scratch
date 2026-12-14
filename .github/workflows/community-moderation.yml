@@ -12,6 +12,7 @@ on:
     workflows:
     - community-pr
     types:
+    - requested
     - completed
 
 permissions: {}
@@ -49,6 +50,7 @@ jobs:
         RUN_HEAD_REPO_ID: ${{ github.event.workflow_run.head_repository.id }}
         RUN_TRIGGERING_ACTOR: ${{ github.event.workflow_run.triggering_actor.login }}
         RUN_PULL_REQUESTS: ${{ toJSON(github.event.workflow_run.pull_requests) }}
+        EVENT_ACTION: ${{ github.event.action }}
       run: |
         set -euo pipefail
         printf 'DEBUG workflow_run.%s=%s\n' \
@@ -64,6 +66,7 @@ jobs:
           head_repository.full_name "$RUN_HEAD_REPO" \
           head_repository.id "$RUN_HEAD_REPO_ID" \
           triggering_actor.login "$RUN_TRIGGERING_ACTOR"
+        printf 'DEBUG github.event.action=%s\n' "$EVENT_ACTION"
         printf 'DEBUG length(workflow_run.pull_requests)=%s\n' "$(jq length <<<"$RUN_PULL_REQUESTS")"
     - id: resolve
       name: Resolve PRs from run metadata
